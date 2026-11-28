@@ -9,6 +9,7 @@
 #include "hal/bright/bright.h"
 #include "hal/device.h"
 #include "hal/inputs/encoder.h"
+#include "button.h"
 
 #define ENC_A 2
 #define ENC_B 1
@@ -52,4 +53,25 @@ void _post_setup_gpio() {
 
 void _setBrightness(uint8_t brightval) { hal_bright_set(TFT_BL, brightval); }
 
-void InputHandler(void) { hal_encoder_poll(encoderCfg()); }
+void InputHandler(void) {
+    DeviceEncoder rotation = encoderCfg();
+    rotation.pin_sel = -1; // Handle the knob button independently of rotation.
+    hal_encoder_poll(rotation);
+
+    static AtsMiniButton button;
+    static bool wakeOnly = false;
+    switch (button.update(digitalRead(ENC_SEL) == LOW, millis())) {
+        case AtsMiniButton::Pressed:
+            wakeOnly = wakeUpScreen();
+            if (!wakeOnly) AnyKeyPress = true;
+            break;
+        case AtsMiniButton::Select:
+            if (!wakeOnly) SelPress = true;
+            wakeOnly = false;
+            break;
+        case AtsMiniButton::Back:
+            if (!wakeOnly) EscPress = true;
+            break;
+        case AtsMiniButton::None: break;
+    }
+}
