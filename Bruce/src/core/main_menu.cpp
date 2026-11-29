@@ -7,6 +7,7 @@ MainMenu::MainMenu() {
     _menuItems = {
         &wifiMenu,
         &bleMenu,
+#ifndef BRUCE_ATS_MINI
         &rfMenu,
         &nrf24Menu,
 #if !defined(LITE_VERSION)
@@ -20,6 +21,7 @@ MainMenu::MainMenu() {
         &ethernetMenu,
 #endif
         &gpsMenu,
+#endif
         &rfidMenu,
         &fileMenu,
 #if !defined(LITE_VERSION) && !defined(DISABLE_INTERPRETER)

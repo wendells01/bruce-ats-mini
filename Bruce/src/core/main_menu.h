@@ -27,18 +27,24 @@ public:
     ClockMenu clockMenu;
     ConnectMenu connectMenu;
     ConfigMenu configMenu;
+#ifndef BRUCE_ATS_MINI
     FMMenu fmMenu;
     GpsMenu gpsMenu;
     IRMenu irMenu;
     NRF24Menu nrf24Menu;
+#endif
     OthersMenu othersMenu;
     RFIDMenu rfidMenu;
+#ifndef BRUCE_ATS_MINI
     RFMenu rfMenu;
+#endif
     ScriptsMenu scriptsMenu;
     WifiMenu wifiMenu;
 #if !defined(LITE_VERSION)
+#ifndef BRUCE_ATS_MINI
     LoRaMenu loraMenu;
     EthernetMenu ethernetMenu;
+#endif
     WireToolsMenu wireToolsMenu;
 #endif
 

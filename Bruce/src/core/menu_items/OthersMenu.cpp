@@ -22,7 +22,7 @@ void OthersMenu::optionsMenu() {
 #endif
 
 // New consolidated BadUSB & HID submenu
-#if !defined(LITE_VERSION)
+#if !defined(LITE_VERSION) && !defined(BRUCE_ATS_MINI)
         {"BadUSB & HID", [this]() { badUsbHidMenu(); }},
 #endif
 
