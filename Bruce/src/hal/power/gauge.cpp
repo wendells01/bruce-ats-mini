@@ -30,7 +30,24 @@ static void analogSetup() {
     analogReady = true;
 }
 
-static float analogMv() { return (float)analogReadMilliVolts(analogPin) * analogMultiplier; }
+static float analogMv() {
+#ifdef BRUCE_ATS_MINI
+    // Match ATS Mini's original firmware: average 10 raw ADC readings and
+    // apply its 1.702 mV/count correction, including when powered from USB.
+    uint32_t total = 0;
+    for (int i = 0; i < 10; ++i) total += analogRead(analogPin);
+    return (float)total / 10.0f * 1.702f;
+#else
+    return (float)analogReadMilliVolts(analogPin) * analogMultiplier;
+#endif
+}
+
+#ifdef BRUCE_ATS_MINI
+float hal_gauge_voltage_mv() {
+    analogSetup();
+    return analogPin < 0 ? -1.0f : analogMv();
+}
+#endif
 #endif
 #if !defined(GAUGE_BQ27220) && SOC_USB_SERIAL_JTAG_SUPPORTED
 #include <driver/usb_serial_jtag.h>

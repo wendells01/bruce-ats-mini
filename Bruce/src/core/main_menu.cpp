@@ -29,7 +29,7 @@ MainMenu::MainMenu() {
 #endif
         &clockMenu,
         &othersMenu,
-#if !defined(LITE_VERSION)
+#if !defined(LITE_VERSION) && !defined(BRUCE_ATS_MINI)
         &wireToolsMenu,
 #endif
         &configMenu,

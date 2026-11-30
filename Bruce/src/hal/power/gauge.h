@@ -7,6 +7,10 @@ bool hal_gauge_init(const DeviceGauge &cfg);
 
 int hal_gauge_get_percent();
 
+#ifdef BRUCE_ATS_MINI
+float hal_gauge_voltage_mv();
+#endif
+
 bool hal_gauge_is_charging();
 
 // true when a fuel-gauge IC (GAUGE_BQ27220) provides detailed readings

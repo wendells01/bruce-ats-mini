@@ -1450,7 +1450,9 @@ void printCenterFootnote(const String &text) {
 void drawBatteryStatus(uint8_t bat) {
     if (bat == 0) return;
 
+#ifndef BRUCE_ATS_MINI
     bool charging = isCharging();
+#endif
 
     uint16_t color = bruceConfig.priColor;
     uint16_t barcolor = bruceConfig.priColor;
@@ -1465,12 +1467,21 @@ void drawBatteryStatus(uint8_t bat) {
     const int barW = battW - 2 * insetX;
     const int barH = battH - 2 * insetY;
     const int textGap = FP + 3;
+#ifdef BRUCE_ATS_MINI
+    const int textClearW = 5 * LW * FP + 4; // fits "4.20V"
+#else
     const int textClearW = 4 * LW * FP + 4; // fits "100%" / "CHG"
+#endif
 
     tft.fillRect(battX - textGap - textClearW, battY, textClearW, battH + 1, bruceConfig.bgColor);
     int textY = BORDER_PAD_X; // top-align with the clock/version text drawn at BORDER_PAD_X
 
     tft.setTextSize(FP);
+#ifdef BRUCE_ATS_MINI
+    tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
+    float millivolts = hal_gauge_voltage_mv();
+    tft.drawRightString(millivolts < 0 ? "--.--" : String(millivolts / 1000.0f, 2) + "V", battX - textGap, textY, 1);
+#else
     if (charging) {
         tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
         tft.drawRightString("CHG", battX - textGap, textY, 1);
@@ -1478,6 +1489,7 @@ void drawBatteryStatus(uint8_t bat) {
         tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
         tft.drawRightString((bat == 100 ? "" : " ") + String(bat) + "%", battX - textGap, textY, 1);
     }
+#endif
 
     tft.drawRoundRect(battX, battY, battW, battH, 2, color);
     tft.fillRoundRect(battX + insetX, battY + insetY, barW * bat / 100, barH, 1, barcolor);

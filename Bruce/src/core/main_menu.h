@@ -44,8 +44,8 @@ public:
 #ifndef BRUCE_ATS_MINI
     LoRaMenu loraMenu;
     EthernetMenu ethernetMenu;
-#endif
     WireToolsMenu wireToolsMenu;
+#endif
 #endif
 
     MainMenu();

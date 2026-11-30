@@ -47,7 +47,7 @@ void SerialCli::setup() {
     createUtilCommands(&_cli);
     createWifiCommands(&_cli);
 
-#ifndef LITE_VERSION
+#if !defined(LITE_VERSION) && !defined(BRUCE_ATS_MINI)
     createWireCommands(&_cli);
 #endif
 
