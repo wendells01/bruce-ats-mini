@@ -1868,12 +1868,34 @@ void setTheme() {
 BLE_API bleApi;
 static bool ble_api_enabled = false;
 
+#ifdef BRUCE_ATS_MINI
+bool startBLEAPIAtBoot() {
+    if (ble_api_enabled) return true;
+    if (!bleApi.setup()) return false;
+    ble_api_enabled = true;
+    return true;
+}
+
+void showBLEAPIPairingCode() {
+    if (!ble_api_enabled) {
+        displayInfo("Turn on BLE API first", true);
+        return;
+    }
+    char code[7];
+    snprintf(code, sizeof(code), "%06lu", (unsigned long)bleApi.pairing_code());
+    displayInfo(String("BLE pairing code: ") + code, true);
+}
+#endif
+
 void enableBLEAPI() {
     if (!ble_api_enabled) {
         // displayWarning("BLE API require huge amount of RAM.");
         // displayWarning("Some features may stop working.");
         Serial.println(ESP.getFreeHeap());
-        bleApi.setup();
+        if (!bleApi.setup()) {
+            displayError("BLE API unavailable: memory or BLE busy", true);
+            return;
+        }
         Serial.println(ESP.getFreeHeap());
     } else {
         bleApi.end();

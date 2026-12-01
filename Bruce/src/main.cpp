@@ -551,6 +551,13 @@ void setup() {
         boot_screen_anim();
         startup_sound();
     }
+#if defined(BRUCE_ATS_MINI) && !defined(LITE_VERSION)
+    // Start BLE first so its controller can claim contiguous internal RAM before
+    // the optional background Wi-Fi connection fragments it.
+    if (bruceConfig.bleApiAtStartup && !startBLEAPIAtBoot()) {
+        Serial.println("[BLE API] Startup failed; WiFi startup remains enabled");
+    }
+#endif
     if (bruceConfig.wifiAtStartup) {
         log_i("Loading Wifi at Startup");
         xTaskCreate(

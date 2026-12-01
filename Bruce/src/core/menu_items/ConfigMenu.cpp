@@ -171,6 +171,11 @@ void ConfigMenu::systemMenu() {
                  bruceConfig.wifiAtStartup = !bruceConfig.wifiAtStartup;
                  bruceConfig.saveFile();
              }                                                                                                           },
+#ifdef BRUCE_ATS_MINI
+            {String("BLE API Startup: ") + (bruceConfig.bleApiAtStartup ? "ON" : "OFF"),
+             []() { bruceConfig.bleApiAtStartup = !bruceConfig.bleApiAtStartup; bruceConfig.saveFile(); }},
+            {"BLE Pairing Code", []() { showBLEAPIPairingCode(); }},
+#endif
             {"Startup App",                                                         [this]() { setStartupApp(); }        },
             {"Hide/Show Apps",                                                      [this]() { mainMenu.hideAppsMenu(); }},
             {"Clock",                                                               [this]() { setClock(); }             },

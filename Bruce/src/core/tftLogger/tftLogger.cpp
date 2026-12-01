@@ -43,6 +43,10 @@ void tft_logger::writeUint16(uint8_t *buffer, uint8_t &pos, uint16_t value) {
 }
 
 void tft_logger::setLogging(bool _log) {
+    if (_log && logging && log && images) {
+        clearLog();
+        return;
+    }
     clearLog();
     if (_log) {
         size_t logBytes = sizeof(tftLog) * MAX_LOG_ENTRIES;
@@ -107,29 +111,38 @@ void tft_logger::asyncSerialTaskFunc(void *pv) {
             }
         }
     }
-    logger->asyncSerialTask = NULL;
     if (logger->asyncSerialQueue) {
         vQueueDelete(logger->asyncSerialQueue);
         logger->asyncSerialQueue = NULL;
     }
+    logger->setLogging(false);
+    logger->asyncSerialTask = NULL;
     vTaskDelete(NULL);
 }
 
 void tft_logger::startAsyncSerial() {
-    if (async_serial) return;
-    async_serial = true;
+    if (async_serial || asyncSerialTask) return;
     setLogging(true);
+    if (!logging) return;
     asyncSerialQueue = xQueueCreate(MAX_LOG_ENTRIES, sizeof(tftLog));
+    if (!asyncSerialQueue) { setLogging(false); return; }
+    async_serial = true;
     getTftInfo();
     // Can it work with 2048 bytes of heap??
-    xTaskCreate(asyncSerialTaskFunc, "async_serial", 4096, this, 1, &asyncSerialTask);
+    if (xTaskCreate(asyncSerialTaskFunc, "async_serial", 4096, this, 1, &asyncSerialTask) != pdPASS) {
+        async_serial = false;
+        vQueueDelete(asyncSerialQueue);
+        asyncSerialQueue = NULL;
+        setLogging(false);
+    }
 }
 
 void tft_logger::stopAsyncSerial() {
     if (!async_serial) return;
     async_serial = false;
-    setLogging(false);
-    // task will exit on its own and clear handle
+    // The worker drains queued image references before releasing log buffers.
+    // Avoid racing the next display start against an old worker.
+    for (int i = 0; i < 100 && asyncSerialTask; ++i) vTaskDelay(pdMS_TO_TICKS(10));
 }
 void tft_logger::getTftInfo() {
     uint8_t buffer[16];

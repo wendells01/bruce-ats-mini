@@ -38,7 +38,12 @@ void BLESerialService::setup(NimBLEServer *pServer) {
 
     // App -> Bruce. WRITE and WRITE_NR so the app can use fast writeWithoutResponse.
     rx_char = pService->createCharacteristic(
+#ifdef BRUCE_ATS_MINI
+        // iOS chooses write-with-response, allowing the pairing challenge to be delivered.
+        NUS_RX_CHAR_UUID, NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_AUTHEN
+#else
         NUS_RX_CHAR_UUID, NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_NR
+#endif
     );
     callbacks = new BLESerialCallbacks(this);
     rx_char->setCallbacks(callbacks);
@@ -75,6 +80,9 @@ void BLESerialService::end() {
 }
 
 void BLESerialService::onDisconnected() {
+#ifdef BRUCE_ATS_MINI
+    authorized = false;
+#endif
     txSubscribed = false;
     mtu = 23; // renegotiated on the next connection
     if (txMutex && xSemaphoreTake(txMutex, portMAX_DELAY) == pdTRUE) {
@@ -173,6 +181,9 @@ void BLESerialService::drainTx(bool sendPartial) {
 
 void BLESerialService::queueTx(const uint8_t *data, size_t len) {
     if (len == 0) return;
+#ifdef BRUCE_ATS_MINI
+    if (!authorized) return;
+#endif
     // No subscriber means every notify() would fail and burn the whole retry
     // budget, which used to slow down all serial output while BLE was enabled.
     if (tx_char == nullptr || !txSubscribed || !txMutex) return;

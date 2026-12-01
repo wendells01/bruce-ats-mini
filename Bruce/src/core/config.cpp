@@ -22,6 +22,9 @@ JsonDocument BruceConfig::toJson() const {
     setting["soundEnabled"] = soundEnabled;
     setting["soundVolume"] = soundVolume;
     setting["wifiAtStartup"] = wifiAtStartup;
+#ifdef BRUCE_ATS_MINI
+    setting["bleApiAtStartup"] = bleApiAtStartup;
+#endif
     setting["instantBoot"] = instantBoot;
     setting["keyboardLang"] = keyboardLang;
 
@@ -208,6 +211,9 @@ void BruceConfig::fromFile(bool checkFS) {
         count++;
         log_e("Fail");
     }
+#ifdef BRUCE_ATS_MINI
+    bleApiAtStartup = setting["bleApiAtStartup"] | false;
+#endif
     if (!setting["instantBoot"].isNull()) {
         instantBoot = setting["instantBoot"].as<int>();
     } else {

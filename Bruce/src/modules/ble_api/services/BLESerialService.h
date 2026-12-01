@@ -37,6 +37,9 @@ class BLESerialService : public BruceBLEService, public SerialDevice {
     // Set from onSubscribe on the TX characteristic. With nobody subscribed every
     // notify() fails, so without this each chunk would burn the whole retry budget.
     volatile bool txSubscribed = false;
+#ifdef BRUCE_ATS_MINI
+    volatile bool authorized = false;
+#endif
 
     static constexpr uint32_t TX_FLUSH_INTERVAL_MS = 12; // max time a tail sits buffered
     static constexpr uint8_t TX_NOTIFY_RETRIES = 25;     // backpressure when the stack is full
@@ -70,6 +73,9 @@ public:
     void feedRx(const uint8_t *data, size_t len);
     // Called by the subscribe callback on the TX characteristic.
     void setSubscribed(bool subscribed) { txSubscribed = subscribed; }
+#ifdef BRUCE_ATS_MINI
+    void setAuthorized(bool value) { authorized = value; }
+#endif
     // Called when the central goes away: nothing can be delivered any more.
     void onDisconnected();
 };

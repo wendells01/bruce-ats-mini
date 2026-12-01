@@ -55,6 +55,9 @@ public:
     int soundEnabled = 1;
     int soundVolume = 100;
     int wifiAtStartup = 0;
+#ifdef BRUCE_ATS_MINI
+    bool bleApiAtStartup = false;
+#endif
     int instantBoot = 0;
     String keyboardLang = "QWERTY"; // "QWERTY" | "AZERTY" | "QWERTZ"
 

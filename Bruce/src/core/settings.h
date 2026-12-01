@@ -125,6 +125,10 @@ void setMacAddressMenu();
 
 #if !defined(LITE_VERSION)
 void enableBLEAPI();
+#ifdef BRUCE_ATS_MINI
+bool startBLEAPIAtBoot();
+void showBLEAPIPairingCode();
+#endif
 
 bool appStoreInstalled();
 
