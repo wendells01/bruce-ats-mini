@@ -60,6 +60,7 @@ bool BLE_API::setup() {
     pairingCode = 100000 + (esp_random() % 900000);
     NimBLEDevice::setSecurityIOCap(BLE_HS_IO_DISPLAY_ONLY);
     NimBLEDevice::setSecurityAuth(true, true, true);
+    NimBLEDevice::setSecurityPasskey(pairingCode);
 #endif
     NimBLEDevice::setPower(ESP_PWR_LVL_P9); // 9 dBm, tweak if you want
 
