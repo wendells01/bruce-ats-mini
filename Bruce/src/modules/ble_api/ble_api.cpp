@@ -80,14 +80,24 @@ bool BLE_API::setup() {
 #endif
 
     pServer = NimBLEDevice::createServer();
+    if (!pServer) {
+        NimBLEDevice::deinit(true);
+        return false;
+    }
     pServer->advertiseOnDisconnect(true);
     pServer->setCallbacks(new BLEAPICallback(this));
+
+    BLEAdvertising *pAdvertising = pServer->getAdvertising();
+    if (!pAdvertising) {
+        NimBLEDevice::deinit(true);
+        pServer = nullptr;
+        return false;
+    }
 
     battery_service.setup(pServer);
     serial_service.setup(pServer);
     serialDevice = &serial_service;
 
-    BLEAdvertising *pAdvertising = pServer->getAdvertising();
     // The 128-bit NUS UUID + the 16-bit battery UUID + the name overflow the
     // 31-byte advertising packet, so use the scan response for the extra data.
     // This keeps the NUS service UUID discoverable, letting the companion app
